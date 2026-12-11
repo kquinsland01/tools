@@ -1,7 +1,7 @@
 {{- /* Shortcode: render dependency analytics summary across all tools.
 Usage: {{< tool-dependencies-summary >}} */ -}}
 
-{{- $stats := site.Data.tools.stats | default dict -}}
+{{- $stats := hugo.Data.tools.stats | default dict -}}
 {{- $itemHeading := .Get "item_class" | default "h3" -}}
 {{- $allowedHeadings := dict "h2" true "h3" true "h4" true "h5" true "h6" true -}}
 {{- if not (index $allowedHeadings $itemHeading) -}}

@@ -28,7 +28,7 @@
 ## Tools
 
 {{- $tools := slice -}}
-{{- range $item := site.Data.tools.tools -}}
+{{- range $item := hugo.Data.tools.tools -}}
 {{- range $slug, $tool := $item -}}
 {{- $tools = $tools | append (dict
     "slug" $slug

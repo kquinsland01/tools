@@ -1,4 +1,4 @@
-{{- $tools := site.Data.tools.tools -}}
+{{- $tools := hugo.Data.tools.tools -}}
 {{- $rel := .Page.RelPermalink -}}
 {{- $trimmed := strings.TrimPrefix "/tools/" $rel -}}
 {{- $slug := strings.TrimSuffix "/" $trimmed -}}
