@@ -1,4 +1,4 @@
-{{- $tools := site.Data.tools.tools -}}
+{{- $tools := hugo.Data.tools.tools -}}
 {{- $category := lower (default "" (.Get "category")) -}}
 {{- $hasTools := false -}}
 

@@ -1,5 +1,5 @@
 {{- /* Shortcode: render tool cards from data/tools.yaml inside a columns shortcode. */ -}}
-{{- $tools := site.Data.tools.tools -}}
+{{- $tools := hugo.Data.tools.tools -}}
 {{- $category := lower (default "" (.Get "category")) -}}
 {{- $has_tools := false -}}
 
