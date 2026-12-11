@@ -6,6 +6,8 @@ description: Control a Cheerble Wickedbone Air (CTJ02) from a browser over Bluet
 resources:
   - name: tool-file
     src: wickedbone-webbt.html
+  - name: tool-icon
+    src: images/tool-icon.webp
 tags:
   - bluetooth
   - web-bluetooth
@@ -13,6 +15,8 @@ tags:
 ---
 
 Control a Cheerble Wickedbone Air (CTJ02) over Bluetooth without a Cheerble account. Drive with the D-pad or joystick, trigger preset tricks, or run an automatic Explore or Tricks session.
+
+{{< tool-image alt="Illustration of a bone-shaped robotic dog toy with teal wheels" >}}
 
 {{< tool-link link_text="Open the controller" >}}
 
