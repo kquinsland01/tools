@@ -318,6 +318,10 @@
         text-decoration: underline;
       }
 
+      .version-item:has([aria-current="location"]) {
+        border-color: currentColor;
+      }
+
       .muted {
         color: var(--muted);
       }
@@ -487,7 +491,7 @@
         <div class="row">
           <div>
             <label for="search-input">Search charts</label>
-            <input id="search-input" type="search" placeholder="Filter by name, description, keyword" />
+            <input id="search-input" type="search" placeholder="Filter by name, keyword, version, or tag" />
           </div>
           <div class="actions">
             <button id="expand-all" class="secondary">Expand all</button>
@@ -610,13 +614,24 @@
         return { type: "http", url: normalized };
       }
 
-      function updateHash(value) {
-        if (!value) {
-          history.replaceState(null, "", window.location.pathname);
+      function releaseHash(repo, chart, version) {
+        const params = new URLSearchParams({ repo });
+        if (chart && version) {
+          params.set("chart", chart);
+          params.set("version", version);
+        }
+        return `#${params}`;
+      }
+
+      function updateHash(repo, preserveRelease = false) {
+        activeSource = repo;
+        const current = new URLSearchParams(window.location.hash.slice(1));
+        if (preserveRelease && current.get("repo") === repo) {
           return;
         }
-        const encoded = encodeURIComponent(value);
-        history.replaceState(null, "", `${window.location.pathname}#repo=${encoded}`);
+        const url = new URL(window.location.href);
+        url.hash = repo ? releaseHash(repo) : "";
+        history.replaceState(null, "", url);
       }
 
       function resolveUrl(entryUrl) {
@@ -997,17 +1012,27 @@
 
       function renderCharts() {
         const term = searchInput.value.trim().toLowerCase();
+        const selection = new URLSearchParams(window.location.hash.slice(1));
+        const selectedChart = selection.get("repo") === activeSource ? selection.get("chart") : null;
+        const selectedVersion = selection.get("version");
         const fragment = document.createDocumentFragment();
         let visibleCount = 0;
+        let selectedItem = null;
 
         charts.forEach((chart) => {
-          if (term && !chart.searchText.includes(term)) {
+          const chartMatches = chart.searchText.includes(term);
+          const versions = chartMatches ? chart.versions : chart.versions.filter((version) =>
+            [version.version, version.ociTag, version.appVersion, version.appversion]
+              .some((value) => safeText(value).toLowerCase().includes(term)),
+          );
+          if (!chartMatches && !versions.length) {
             return;
           }
           visibleCount += 1;
 
           const details = document.createElement("details");
           details.className = "chart-card";
+          details.open = Boolean(term) || chart.name === selectedChart;
 
           const summary = document.createElement("summary");
           const summaryLeft = document.createElement("span");
@@ -1058,13 +1083,23 @@
           const versionList = document.createElement("div");
           versionList.className = "version-list";
 
-          chart.versions.forEach((version) => {
+          versions.forEach((version) => {
             const versionItem = document.createElement("div");
             versionItem.className = "version-item";
 
             const versionHeader = document.createElement("header");
-            const versionTitle = document.createElement("span");
-            versionTitle.textContent = `Version ${safeText(version.version) || "unknown"}`;
+            const versionName = safeText(version.version || version.ociTag);
+            const releaseId = safeText(version.ociTag) || versionName;
+            const linkable = activeSource && releaseId;
+            const versionTitle = document.createElement(linkable ? "a" : "span");
+            versionTitle.textContent = `Version ${versionName || "unknown"}`;
+            if (linkable) {
+              versionTitle.href = releaseHash(activeSource, chart.name, releaseId);
+              if (chart.name === selectedChart && releaseId === selectedVersion) {
+                versionTitle.setAttribute("aria-current", "location");
+                selectedItem = versionItem;
+              }
+            }
 
             const created = version.created ? new Date(version.created) : null;
             const createdLabel = created && !Number.isNaN(created.getTime())
@@ -1124,6 +1159,7 @@
         chartList.innerHTML = "";
         chartList.appendChild(fragment);
         emptyState.hidden = visibleCount !== 0;
+        return selectedItem;
       }
 
       function buildMetaRow(label, value, isLink) {
@@ -1225,12 +1261,11 @@
             searchText: `${chartName}`.toLowerCase(),
           },
         ];
-        activeSource = lastOciParsed.reference;
         setSource(lastOciParsed.reference);
-        updateHash(lastOciParsed.reference);
+        updateHash(lastOciParsed.reference, true);
         setStatus("OCI tags loaded (metadata requires registry access).", "good");
         setCounts(1, versions.length);
-        renderCharts();
+        renderLinkedRelease();
       }
 
       function loadOciTagsFromText(text) {
@@ -1246,8 +1281,9 @@
         }
       }
 
-      async function loadFromUrl() {
-        const normalized = normalizeInput(repoInput.value);
+      async function loadFromUrl(preserveRelease = false) {
+        const input = repoInput.value.trim();
+        const normalized = normalizeInput(input);
         if (!normalized) {
           setStatus("Enter a repo URL, domain, or OCI reference.", "bad");
           return;
@@ -1258,7 +1294,7 @@
         }
 
         if (normalized.type === "oci") {
-          await loadFromOci(normalized.ref);
+          await loadFromOci(normalized.ref, preserveRelease);
           return;
         }
 
@@ -1274,11 +1310,10 @@
           }
           const text = await response.text();
           const counts = parseIndexYaml(text, url);
-          activeSource = url;
-          updateHash(repoInput.value.trim());
+          updateHash(input, preserveRelease);
           setStatus("Index loaded.", "good");
           setCounts(counts.chartCount, counts.versionCount);
-          renderCharts();
+          renderLinkedRelease();
         } catch (error) {
           setStatus(`Fetch error: ${error.message}`, "bad");
           setCounts(0, 0);
@@ -1287,7 +1322,7 @@
         }
       }
 
-      async function loadFromOci(reference) {
+      async function loadFromOci(reference, preserveRelease) {
         const parsed = parseOciReference(reference);
         if (parsed.error) {
           setStatus(parsed.error, "bad");
@@ -1359,12 +1394,11 @@
               searchText: `${chartName} ${safeText(latest.description)} ${keywords.join(" ")}`.toLowerCase(),
             },
           ];
-          activeSource = parsed.reference;
-          updateHash(reference);
+          updateHash(reference, preserveRelease);
           setStatus("OCI chart loaded.", "good");
           setCounts(1, versions.length);
           hideOciFallback();
-          renderCharts();
+          renderLinkedRelease();
         } catch (error) {
           setStatus(`OCI error: ${error.message}`, "bad");
           showOciFallback(lastOciTagsUrl);
@@ -1383,7 +1417,6 @@
         reader.onload = (event) => {
           try {
             const counts = parseIndexYaml(event.target.result, "");
-            activeSource = file.name;
             updateHash("");
             setSource(file.name);
             setStatus("Local index loaded.", "good");
@@ -1416,7 +1449,7 @@
         updateHash("");
       }
 
-      loadUrlButton.addEventListener("click", loadFromUrl);
+      loadUrlButton.addEventListener("click", () => loadFromUrl());
       loadSampleButton.addEventListener("click", () => {
         repoInput.value = sampleUrl;
         loadFromUrl();
@@ -1487,16 +1520,25 @@
         loadFromFile(file);
       });
 
+      function renderLinkedRelease() {
+        renderCharts()?.scrollIntoView({ block: "nearest" });
+      }
+
+      function restoreHash() {
+        const repo = new URLSearchParams(window.location.hash.slice(1)).get("repo");
+        if (repo && repo !== activeSource) {
+          repoInput.value = repo;
+          searchInput.value = "";
+          loadFromUrl(true);
+          return;
+        }
+        renderLinkedRelease();
+      }
+
+      window.addEventListener("hashchange", restoreHash);
       window.addEventListener("load", () => {
         loadOciCredentials();
-        const hash = window.location.hash;
-        if (hash.startsWith("#repo=")) {
-          const value = decodeURIComponent(hash.replace("#repo=", ""));
-          if (value) {
-            repoInput.value = value;
-            loadFromUrl();
-          }
-        }
+        restoreHash();
       });
     </script>
     <script src="/analytics.js"></script>
