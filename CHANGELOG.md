@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.0](https://github.com/kquinsland01/tools/compare/tools-site-v0.9.0...tools-site-v0.10.0) (2026-12-12)
+
+
+### Features
+
+* add draft Wickedbone Air controller ([#274](https://github.com/kquinsland01/tools/issues/274)) ([aaa5436](https://github.com/kquinsland01/tools/commit/aaa54368a4235b9ef80f304bd8f1d09ae9e2f4da))
+
+
+### Bug Fixes
+
+* repair Helm changelog after squash merge ([4a436c7](https://github.com/kquinsland01/tools/commit/4a436c7929c8056287d8f330430ad808e5b9b873))
+* search Helm releases and link to versions ([#273](https://github.com/kquinsland01/tools/issues/273)) ([02e11f1](https://github.com/kquinsland01/tools/commit/02e11f18bc9b20094a05d683369bc27902d77429))
+
 ## [0.9.0](https://github.com/kquinsland/tools/compare/tools-site-v0.8.0...tools-site-v0.9.0) (2026-08-29)
 
 
