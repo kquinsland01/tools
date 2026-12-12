@@ -299,7 +299,7 @@ tools:
       toolbox:
         file: "tool.html"
         introduced_commit: "99e68e059b2bbb2bdfe8aa758dd595054fab542a"
-        updated_commit: "c50ac02617662da9776baa029ceb08896d10b592"
+        updated_commit: "02e11f18bc9b20094a05d683369bc27902d77429"
       dependencies:
         - package: "js-yaml"
           version: "4.1.0"

@@ -2,9 +2,9 @@
 title: Changelog - Helm Chart Discovery
 bookHidden: true
 ---
-## `c50ac02` - December 11, 2026 13:21
+## `02e11f1` - December 12, 2026 08:41
 
-- fix: search Helm releases and link to versions
+- fix: search Helm releases and link to versions (#273)
 
 ## `ce1dbba` - January 12, 2026 17:42
 
