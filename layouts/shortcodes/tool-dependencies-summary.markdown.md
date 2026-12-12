@@ -1,4 +1,4 @@
-{{- $stats := site.Data.tools.stats | default dict -}}
+{{- $stats := hugo.Data.tools.stats | default dict -}}
 {{- $totalTools := $stats.total_tools | default 0 -}}
 {{- $toolsWithDeps := $stats.tools_with_dependencies | default 0 -}}
 {{- $toolsWithoutDeps := $stats.tools_without_dependencies | default 0 -}}

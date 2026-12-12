@@ -1,4 +1,4 @@
-{{- $stats := site.Data.tools.stats | default dict -}}
+{{- $stats := hugo.Data.tools.stats | default dict -}}
 {{- $groups := $stats.dependency_tools_by_language | default (slice) -}}
 
 {{- range $group := $groups }}

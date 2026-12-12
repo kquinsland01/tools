@@ -7,7 +7,9 @@
         "helpers:pinGitHubActionDigestsToSemver"
     ],
     configMigration: true,
-    dependencyDashboard: true,
+    dependencyDashboard: {
+        enabled: true
+    },
     // Renovate is very good at it's job... I only want to deal with PRs when I have time and not burn a ton of
     // CI resources on PRs that I can't review immediately. This also gives me time to batch updates together.
     schedule: [

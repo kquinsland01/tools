@@ -25,9 +25,9 @@ uvx = true
 [tools]
 pinact = "4.1.1"
 python = "3.14.7"
-hugo-extended = "0.165.0"
+hugo = "0.172.1"
 
-prek = "0.5.0"
+prek = "0.6.1"
 rumdl = "0.3.4"
 
 ruff = "0.16.5"
@@ -38,10 +38,10 @@ uv = "0.12.17"
 
 # For simulating/running some of the GH/A actions locally.
 act = "0.2.99"
-kind = "0.32.0"
+kind = "0.33.0"
 
 # Render changelogs and GitHub release bodies.
 # See: https://github.com/orhun/git-cliff
 git-cliff = "2.14.2"
-ty = "0.0.82"
+ty = "1.4.0"
 bun = "1.4.5"
