@@ -34,7 +34,16 @@ jobs:
     # TODO: require ci_pre-commit.yaml so we don't even try to build if linting ... etc is broken.
 
     build:
-        runs-on: ubuntu-latest
+        # Only the release build of the triggering main commit may use the isolated runner.
+        runs-on: >-
+            ${{ github.repository == 'kquinsland/tools'
+                && github.event_name == 'push'
+                && github.ref == 'refs/heads/main'
+                && github.ref_protected
+                && inputs.ref == github.sha
+                && vars.TOOLS_ISOLATED_RUNNER == 'true'
+                && 'tools-isolated'
+                || 'ubuntu-latest' }}
         permissions:
             # Required for workflows in private repositories
             contents: read

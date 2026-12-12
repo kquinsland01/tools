@@ -19,7 +19,14 @@ defaults:
 jobs:
     check-generated:
         name: check generated files
-        runs-on: ubuntu-latest
+        # Enable only after the isolated runner group is restricted to reviewed main workflows.
+        runs-on: >-
+            ${{ github.repository == 'kquinsland/tools'
+                && github.ref == 'refs/heads/main'
+                && github.ref_protected
+                && vars.TOOLS_ISOLATED_RUNNER == 'true'
+                && 'tools-isolated'
+                || 'ubuntu-latest' }}
         permissions:
             contents: read
 
