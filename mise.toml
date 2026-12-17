@@ -30,7 +30,7 @@ hugo = "0.172.1"
 prek = "0.6.1"
 rumdl = "0.3.4"
 
-ruff = "0.16.5"
+ruff = "0.17.8"
 
 
 # Let uv manage project environments and dependencies while mise pins the CLI.
