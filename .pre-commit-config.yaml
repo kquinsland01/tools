@@ -35,7 +35,7 @@ repos:
             types: [markdown]
 
     - repo: https://github.com/astral-sh/ruff-pre-commit
-      rev: v0.16.8
+      rev: v0.17.8
       hooks:
           # Lint, fixing what can be automatically fixed
           - id: ruff-check
